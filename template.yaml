@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: AWS Demo - Serverless API with Lambda + API Gateway
+
+Globals:
+  Function:
+    Timeout: 5
+    MemorySize: 128
+
+Resources:
+  HelloFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: aws-demo-hello
+      Runtime: nodejs20.x
+      Handler: src/handler.hello
+      CodeUri: .
+      Description: Returns a JSON payload with request info
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Events:
+        HttpGetHello:
+          Type: Api
+          Properties:
+            Path: /hello
+            Method: get
+
+Outputs:
+  ApiUrl:
+    Description: Invoke URL for GET /hello
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/hello'
